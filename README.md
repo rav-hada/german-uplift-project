@@ -32,17 +32,19 @@ This project runs entirely locally using **Docker**, simulating a production-gra
 * **Machine Learning:** scikit-learn (T-Learner / Causal Random Forest)
 * **Infrastructure:** Docker & Docker Compose (Custom image with baked-in dependencies)
 
-graph LR
-    A[Raw CSV] -->|Ingest| B(Postgres Raw);
-    B -->|dbt Clean| C(Staging View);
-    C -->|dbt Feature Eng| D(Analysis Table);
-    D -->|Python T-Learner| E[Uplift Scores];
-    
-    subgraph "Docker Container: Airflow"
-    B
-    C
-    D
+```mermaid
+flowchart LR
+    A["Raw CSV"] -->|Ingest| B("Postgres Raw")
+    B -->|dbt Clean| C("Staging View")
+    C -->|dbt Feature Eng| D("Analysis Table")
+    D -->|Python T-Learner| E["Uplift Scores"]
+
+    subgraph Docker_Environment ["Docker Container: Airflow"]
+        B
+        C
+        D
     end
+```
 
 ---
 
