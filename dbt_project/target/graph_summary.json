@@ -1,0 +1,1 @@
+{"_invocation_id": "79179039-d5c2-4bc5-94d0-25ce897b5953", "linked": {"0": {"name": "source.retail_project.german_retail.raw_retail_data", "type": "source", "succ": [1]}, "1": {"name": "model.retail_project.stg_german_retail", "type": "model"}}}

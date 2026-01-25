@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: german_retail
+    database: airflow
+    schema: public
+    tables:
+      - name: raw_retail_data # Matches the table we just queried

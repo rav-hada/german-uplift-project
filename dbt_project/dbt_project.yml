@@ -1,0 +1,23 @@
+name: 'retail_project'
+version: '1.0.0'
+config-version: 2
+
+# This tells dbt which profile to look for in profiles.yml
+profile: 'retail_project'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  retail_project:
+    # Config for all models in this project
+    materialized: view

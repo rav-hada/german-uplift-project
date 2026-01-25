@@ -1,0 +1,22 @@
+# Ignore Database Files (CRITICAL)
+postgres_data/
+*.db
+*.sqlite
+
+# Ignore Airflow Logs
+logs/
+airflow-*.pid
+airflow.cfg
+
+# Ignore Python Cache & Virtual Envs
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+
+# Ignore Mac System Files
+.DS_Store
+
+# (Optional) Ignore Data if you want users to generate it themselves
+# data/
