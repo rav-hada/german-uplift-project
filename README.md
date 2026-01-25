@@ -32,6 +32,18 @@ This project runs entirely locally using **Docker**, simulating a production-gra
 * **Machine Learning:** scikit-learn (T-Learner / Causal Random Forest)
 * **Infrastructure:** Docker & Docker Compose (Custom image with baked-in dependencies)
 
+graph LR
+    A[Raw CSV] -->|Ingest| B(Postgres Raw);
+    B -->|dbt Clean| C(Staging View);
+    C -->|dbt Feature Eng| D(Analysis Table);
+    D -->|Python T-Learner| E[Uplift Scores];
+    
+    subgraph "Docker Container: Airflow"
+    B
+    C
+    D
+    end
+
 ---
 
 ## 🚀 How to Run (3 Steps)
@@ -44,7 +56,7 @@ We use a custom Docker image to pre-install `dbt`, `pandas`, and `scikit-learn`.
 
 ```bash
 # Clone the repo
-git clone [https://github.com/YOUR_USERNAME/german-uplift-project.git](https://github.com/YOUR_USERNAME/german-uplift-project.git)
+git clone [https://github.com/rav-hada/german-uplift-project.git](https://github.com/rav-hada/german-uplift-project.git)
 cd german-uplift-project
 
 # Build and Start the Containers (Run once)
