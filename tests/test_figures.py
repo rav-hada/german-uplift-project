@@ -61,6 +61,29 @@ def test_all_text_legible_at_phone_width(tmp_path):
             assert rendered >= 11.0, "text too small at phone width in %s" % path
 
 
+def test_all_text_fits_inside_the_canvas(tmp_path):
+    """Regression guard for the clipping Gauge found: every text's estimated
+    extent (0.62 x font-size x characters, anchor-aware) must stay inside
+    the canvas - long strings must be shortened or split by the builders."""
+    _build_all(tmp_path)
+    for path in sorted(tmp_path.glob("*.svg")):
+        root = ET.fromstring(path.read_text())
+        height = float(root.get("height"))
+        for text in _texts(path.read_text()):
+            size = float(text.get("font-size"))
+            content = "".join(text.itertext())
+            est = 0.62 * size * len(content)
+            x = float(text.get("x"))
+            y = float(text.get("y"))
+            anchor = text.get("text-anchor", "start")
+            left = x - est if anchor == "end" else (x - est / 2 if anchor == "middle" else x)
+            right = left + est
+            assert left >= -0.5 and right <= 760.5, \
+                "text may clip horizontally in %s: %r" % (path.name, content)
+            assert y - 0.75 * size >= -0.5 and y <= height + 0.5, \
+                "text may clip vertically in %s: %r" % (path.name, content)
+
+
 def test_no_external_references_and_no_bad_numbers(tmp_path):
     _build_all(tmp_path)
     for path in sorted(tmp_path.glob("*.svg")):

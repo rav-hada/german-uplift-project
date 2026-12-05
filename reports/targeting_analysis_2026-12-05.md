@@ -119,8 +119,9 @@ on that world's holdout:
 | Uplift ranking - this repo's method | 400 | 249 ± 48 | EUR +9,130 ± 4,568 | 52% |
 
 Uplift ranking finds the new persuadables too (52% of its coupons go to
-true persuadables vs 0% for propensity ranking): the method, not the
-hunch, is what works.
+true persuadables vs 0% for propensity ranking), and the measured
+persuadable uplift on that world is 30.7 ± 6.3 pp: the method, not
+the hunch, is what works.
 
 And the ranking runs out: at the 20% budget on the alt world the
 selection extends past the true persuadables and nets EUR -4,832 ± 3,168 per

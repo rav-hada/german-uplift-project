@@ -1,6 +1,6 @@
 # 🇩🇪 German E-Commerce Uplift: Who Should Get the Next Coupon?
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
+![Python](https://img.shields.io/badge/Python-3.8--3.11-blue)
 ![Airflow](https://img.shields.io/badge/Airflow-2.7-red)
 ![dbt](https://img.shields.io/badge/dbt-Core-orange)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
@@ -43,11 +43,12 @@ All effects are measured from the random assignment inside the holdout
   coupons at random** (60 ± 38 vs the floor's 49 ± 16) — and it *destroys*
   money per coupon: 100% of its coupons go to sure things, customers who buy
   at 85% with or without a coupon, so the 20% discount is a pure giveaway
-  (net EUR -11,188 per 1,000, negative at every budget tested).
-- **Uplift ranking beats the floor by ~175 conversions per 1,000 (~3.4 SE)
-  and the propensity ranking by 164 ± 61 per 1,000 (2.7 SE)** — one draw of
-  one holdout, stated as such. The tighter evidence is where the coupons
-  land (35% on true persuadables vs 0%) and the calibration table below.
+  (net EUR -11,188 per 1,000, negative at all three budgets — decisively so
+  at 10% and 20%; the 5% draw is -4,421 ± 5,766, within noise).
+- **Uplift ranking beats the floor by 176 per 1,000 (3.4 SE) and the
+  propensity ranking by 164 ± 61 per 1,000 (2.7 SE)** — one draw of one
+  holdout, stated as such. The tighter evidence is where the coupons land
+  (35% on true persuadables vs 0%) and the calibration table below.
 - **The persuadable pool is finite, and the ranking finds it first:**
   incremental conversions per 1,000 coupons fall from 373 (200 coupons,
   5% budget) to 224 (400 coupons, 10%) to 143 (800 coupons, 20%) as the
@@ -83,8 +84,8 @@ hunch, is what works.
 
 ## 💶 Cost of being wrong
 
-Choosing the propensity ranking over uplift ranking costs **164 incremental
-conversions and EUR 20,692 per 1,000 coupons** at the 10% budget (the rates
+Choosing the propensity ranking over uplift ranking costs 164 incremental
+conversions and EUR 20,692 per 1,000 coupons at the 10% budget (the rates
 are intensive: on the full 20,000-customer book with 2,000 coupons, multiply
 by 2). The failure mode has a name: *treat the people who would buy anyway*.
 The honest caveats are stated above and in the report — the money gap at one
@@ -152,10 +153,12 @@ docker-compose up -d --build
 
 1. Generate the data (inside the container):
    `docker exec -it german_project_airflow python /opt/airflow/scripts/generate_german_data.py`
-2. Trigger `1_ingest_german_data` (loads Postgres, dbt transforms, **dbt data tests** — a failure stops the pipeline).
+2. Trigger `1_ingest_german_data` (loads Postgres, dbt transforms, **dbt runs
+   its 20 named tests** — a failure stops the pipeline).
 3. Trigger `2_uplift_analysis` (T-learner; prints calibration + the strategy comparison).
 4. In-container end-to-end check, incl. a corrupt-data run the gate must
-   reject: `scripts/verify_pipeline.sh` and `scripts/verify_pipeline.sh --corrupt`.
+   reject by the named tests: `scripts/verify_pipeline.sh` and
+   `scripts/verify_pipeline.sh --corrupt`.
 
 ### Decision analysis (standalone, no Docker)
 
@@ -192,9 +195,13 @@ generator, and the test suite proves both.
 ## ⚖️ Engineering decisions and limits
 
 **Strengths**
-- **Data-quality gate**: dbt tests stop the pipeline before the model trains
-  on bad data; the same semantics exist in Python (`uplift/validation.py`) so
-  the standalone path and tests enforce them without a database.
+- **Data-quality gate**: 20 named tests (15 schema tests + 5 range tests) stop
+  the pipeline before the model trains on bad data — proven under dbt 1.7.0
+  on a clean install: clean data passes 20/20, and a corrupt row (duplicate
+  id, invalid flag, out-of-range age) is rejected by the named tests. The
+  same semantics and the same five range checks exist in Python
+  (`uplift/validation.py`), so the standalone path and tests enforce them
+  without a database.
 - **Leakage discipline**: split before fitting (80/20, stratified by
   treatment, seed 42); models never see holdout rows; every reported number
   is holdout-only; effects come from the randomization, not from model
@@ -217,21 +224,27 @@ generator, and the test suite proves both.
   the evaluation method, which needs only a randomized (or credibly
   quasi-random) treatment assignment.
 - One holdout, one draw: the three budget rows are not independent
-  confirmations; the uplift-vs-propensity gap at the 10% budget is 2.7 SE,
-  and the net-revenue win at that budget is ~2.1 SE. The decisive evidence
-  is allocation (35% vs 0% on true persuadables) and calibration
-  (51.3 ± 7.2 pp vs 2.7 ± 1.7 pp).
+  confirmations; the conversion gap at the 10% budget is 164 ± 61 (2.7 SE)
+  and the net-revenue gap vs propensity is 3.4 SE (uplift's own net vs zero:
+  2.1 SE). The decisive evidence is allocation (35% vs 0% on true
+  persuadables) and calibration (51.3 ± 7.2 pp vs 2.7 ± 1.7 pp).
 - Propensity's per-budget point estimates are noisy (126 ± 55 at the 5%
   budget); its *negative* net revenue is the robust sign, negative at every
   budget tested.
 - The ground-truth segment labels exist only because the world is synthetic.
   On real data the randomized-difference estimate stands on its own, but no
   allocation-by-true-segment check is possible without a holdout experiment.
-- The dbt gate and the Docker pipeline are unchanged from the pushed round-1
-  state (where they ran green in-container); the round-2 build machine had
-  no Docker, so the in-container path was not re-executed there —
-  `scripts/verify_pipeline.sh` runs it, and `--corrupt` proves the gate
-  rejects bad data.
+- **Gate history, honestly:** round 1 shipped the dbt gate with the
+  `data_tests` key, which dbt 1.7 silently ignores — the pushed public repo
+  has been running ZERO gate tests, and round 2's first README wrongly
+  claimed it "ran green". Round 2 fixes the key to `tests:`, adds the five
+  range tests, and proves the gate locally under dbt 1.7.0 (on a fresh
+  install with protobuf pinned below 5 — without the pin, fresh installs
+  crash dbt 1.7). Still NOT proven: the in-container Postgres run — no
+  container runtime exists on the build machine; `scripts/verify_pipeline.sh`
+  carries it, and its `--corrupt` mode demands the NAMED test failures. The
+  public repo keeps the empty gate until this fix is pushed with Gaurav's
+  yes.
 - Round 1 generated data with Faker, which was never in `requirements.txt`
   (the generate step could not run in the container) and whose multi-line
   addresses inflated the CSV. Round 2's generator is dependency-free and

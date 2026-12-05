@@ -1,10 +1,16 @@
-"""Frame-level data-quality checks mirroring the dbt gate (models/schema.yml).
+"""Frame-level data-quality checks mirroring the dbt gate (models/schema.yml
++ the five singular range tests in dbt_project/tests/).
 
 The production gate is dbt's: it runs in the pipeline against Postgres and
-stops bad data before the model. This module gives the same semantics to
-the standalone path and the tests, so the checks also hold without a
-database. The Python transform below mirrors the dbt staging view
+stops bad data before the model. This module gives the SAME semantics -
+not-null, unique, accepted values and the five range checks - to the
+standalone path and the tests, so the checks also hold without a database.
+The Python transform below mirrors the dbt staging view
 (stg_german_retail.sql): renames and casts only, no business logic.
+
+History note: round 1 shipped schema.yml with the `data_tests` key, which
+dbt 1.7 does not read - the gate silently ran zero tests until round 2
+renamed it to `tests` (dbt 1.7's key) and proved the named tests fire.
 """
 from typing import List
 

@@ -180,6 +180,7 @@ def build_report(payload, date_str):
     gap_se = (p["uplift"]["inc_per_1000_se"] ** 2
               + p["propensity"]["inc_per_1000_se"] ** 2) ** 0.5
     cal = {row["segment"]: row for row in main["calibration"]}
+    cal_a = {row["segment"]: row for row in alt["calibration"]}
     A("Sized honestly: the uplift-vs-propensity gap at this budget is %.0f ± %.0f"
       % (gap, gap_se))
     A("per 1,000 coupons (%.1f SE) - real, but one draw of one holdout. The"
@@ -226,9 +227,12 @@ def build_report(payload, date_str):
     A("")
     A("Uplift ranking finds the new persuadables too (%.0f%% of its coupons go to"
       % (100 * pa["uplift"]["alloc"]["persuadable"]))
-    A("true persuadables vs %.0f%% for propensity ranking): the method, not the"
+    A("true persuadables vs %.0f%% for propensity ranking), and the measured"
       % (100 * pa["propensity"]["alloc"]["persuadable"]))
-    A("hunch, is what works.")
+    A("persuadable uplift on that world is %.1f ± %.1f pp: the method, not"
+      % (cal_a["persuadable"]["actual_uplift_pp"],
+         cal_a["persuadable"]["actual_uplift_se_pp"]))
+    A("the hunch, is what works.")
     alt20 = alt["strategies"]["%.2f" % 0.20]["uplift"]
     A("")
     A("And the ranking runs out: at the 20% budget on the alt world the")
@@ -325,20 +329,20 @@ def main(argv=None):
         [(name, [tuple(pt) for pt in main_world["curves"][name]]) for name in
          ("uplift", "propensity", "blanket")],
         os.path.join(args.figures_dir, "qini_curves.svg"),
-        "More conversions per coupon: uplift vs propensity vs blanket",
-        "Simulated world - holdout, randomized 50/50 assignment, ratio-corrected Qini",
+        "Uplift vs propensity vs blanket",
+        "Per-coupon incremental conversions (holdout)",
     )
     figures.allocation_svg(
         fig_data_alloc,
         os.path.join(args.figures_dir, "coupon_allocation.svg"),
-        "Where each strategy's coupons actually go (10% budget)",
-        "Simulated world - true segments from the generator's hidden rules",
+        "Where the coupons go (10% budget)",
+        "True segments from the generator's hidden rules",
     )
     figures.calibration_svg(
         main_world["calibration"],
         os.path.join(args.figures_dir, "segment_calibration.svg"),
-        "The model finds who the coupon actually works on",
-        "Simulated world - predicted vs measured uplift, by true segment",
+        "Predicted vs measured uplift",
+        "By true segment (holdout, ±SE)",
     )
 
     p = main_world["strategies"][pb]
