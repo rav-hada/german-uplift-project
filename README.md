@@ -58,7 +58,7 @@ We use a custom Docker image to pre-install `dbt`, `pandas`, and `scikit-learn`.
 
 ```bash
 # Clone the repo
-git clone [https://github.com/rav-hada/german-uplift-project.git](https://github.com/rav-hada/german-uplift-project.git)
+git clone https://github.com/rav-hada/german-uplift-project.git
 cd german-uplift-project
 
 # Build and Start the Containers (Run once)
@@ -76,6 +76,7 @@ Access the Airflow UI at `http://localhost:8080` (User/Pass: `admin`/`admin`).
 2.  **Trigger `1_ingest_german_data`:**
     * Loads CSV to Postgres.
     * **Automatically** triggers dbt to clean data and rebuild views (`stg_german_retail`).
+    * dbt also runs its **data tests** (`dbt test`): unique and non-null customer IDs, 0/1-only flags, non-null metrics — a failing test stops the pipeline before bad data reaches the model.
 3.  **Trigger `2_uplift_analysis`:**
     * Runs the T-Learner model.
     * Outputs the Uplift Scores in the logs.

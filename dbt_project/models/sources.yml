@@ -2,7 +2,8 @@ version: 2
 
 sources:
   - name: german_retail
+    description: "Raw campaign data loaded by the 1_ingest_german_data Airflow DAG."
     database: airflow
     schema: public
     tables:
-      - name: raw_retail_data # Matches the table we just queried
+      - name: raw_retail_data

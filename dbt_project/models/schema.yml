@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_german_retail
+    description: "Clean staging view of the raw German retail campaign data: typed columns, renamed flags, one row per customer."
+    columns:
+      - name: user_id
+        description: "Unique customer identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: user_name
+        data_tests:
+          - not_null
+      - name: city
+        data_tests:
+          - not_null
+      - name: age
+        data_tests:
+          - not_null
+      - name: is_bavaria
+        description: "Region flag, 1 = Bavaria."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: treatment_group
+        description: "Campaign assignment, 1 = received coupon (treatment), 0 = control."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: has_converted
+        description: "Conversion outcome, 1 = purchased."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: recency_days
+        data_tests:
+          - not_null
+      - name: history_orders
+        data_tests:
+          - not_null
+      - name: history_value_eur
+        data_tests:
+          - not_null
+      - name: spend_eur
+        data_tests:
+          - not_null

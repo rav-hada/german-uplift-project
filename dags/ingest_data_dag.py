@@ -53,9 +53,15 @@ with DAG(
     # TASK 2: Run dbt (Bash)
     transform_task = BashOperator(
         task_id='run_dbt_transform',
-        # NOW THIS WORKS CLEANLY:
         bash_command='dbt run --project-dir /opt/airflow/dbt_project --profiles-dir /opt/airflow/dbt_project'
     )
 
+    # TASK 3: Data-quality gate (Bash)
+    # A failing test fails the task, so the uplift DAG never runs on bad data.
+    test_task = BashOperator(
+        task_id='run_dbt_tests',
+        bash_command='dbt test --project-dir /opt/airflow/dbt_project --profiles-dir /opt/airflow/dbt_project'
+    )
+
     # Set dependency
-    ingest_task >> transform_task
+    ingest_task >> transform_task >> test_task
