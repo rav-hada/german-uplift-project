@@ -236,16 +236,16 @@ generator, and the test suite proves both.
   On real data the randomized-difference estimate stands on its own, but no
   allocation-by-true-segment check is possible without a holdout experiment.
 - **Gate history, honestly:** round 1 shipped the dbt gate with the
-  `data_tests` key, which dbt 1.7 silently ignores — the pushed public repo
-  has been running ZERO gate tests, and round 2's first README wrongly
-  claimed it "ran green". Round 2 fixes the key to `tests:`, adds the five
-  range tests, and proves the gate locally under dbt 1.7.0 (on a fresh
-  install with protobuf pinned below 5 — without the pin, fresh installs
-  crash dbt 1.7). Still NOT proven: the in-container Postgres run — no
-  container runtime exists on the build machine; `scripts/verify_pipeline.sh`
-  carries it, and its `--corrupt` mode demands the NAMED test failures. The
-  public repo keeps the empty gate until this fix is pushed with Gaurav's
-  yes.
+  `data_tests` key, which dbt 1.7 silently ignores, so the public repo was
+  running ZERO gate tests while its README described a working gate; the
+  first draft of round 2 also wrongly claimed it "ran green". Public hotfix `177aa46` renamed the key
+  to `tests:` and pinned protobuf below 5 (without the pin, fresh installs
+  crash dbt 1.7). Round 2 adds the five range tests.
+  `scripts/verify_pipeline.sh`, plain and `--corrupt`, has run against a
+  local PostgreSQL 16.2 with dbt-postgres 1.7.0, with `docker exec` replaced
+  by a local stand-in. Still NOT proven: the Airflow image build, a DAG run,
+  Postgres 13 and any in-container execution (no container runtime exists on
+  the build machine).
 - Round 1 generated data with Faker, which was never in `requirements.txt`
   (the generate step could not run in the container) and whose multi-line
   addresses inflated the CSV. Round 2's generator is dependency-free and

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end pipeline check - runs INSIDE the Docker environment.
-# Requires Docker Desktop running (no container runtime exists on the
-# build machine; the dbt gate semantics are proven by the test suite).
+# Requires Docker Desktop running. The build machine has no container
+# runtime; see "Gate history" in the README for what has been run there.
 #
 #   scripts/verify_pipeline.sh            happy path: generate -> load -> dbt run -> dbt test -> analysis
 #   scripts/verify_pipeline.sh --corrupt  inject bad rows first; the dbt gate MUST reject them

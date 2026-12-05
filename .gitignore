@@ -20,3 +20,7 @@ venv/
 
 # (Optional) Ignore Data if you want users to generate it themselves
 # data/
+
+# dbt build artifacts and local user id
+dbt_project/target/
+dbt_project/.user.yml
