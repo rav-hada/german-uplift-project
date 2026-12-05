@@ -89,9 +89,10 @@ conversions and EUR 20,692 per 1,000 coupons at the 10% budget (the rates
 are intensive: on the full 20,000-customer book with 2,000 coupons, multiply
 by 2). The failure mode has a name: *treat the people who would buy anyway*.
 The honest caveats are stated above and in the report — the money gap at one
-budget is ~2-3 SE, and the alt world at the 20% budget shows the reverse
-failure: once a ranking runs past its true persuadables, coupons revert to
-giveaway (net EUR -4,832 ± 3,168 per 1,000 there).
+budget is 3.4 SE vs propensity (uplift's own net vs zero 2.1), and the alt
+world at the 20% budget shows the reverse failure: once a ranking runs past
+its true persuadables, coupons revert to giveaway (net EUR -4,832 ± 3,168
+per 1,000 there).
 
 ## 🧭 Recommendation a hiring manager can judge
 
@@ -138,7 +139,7 @@ flowchart LR
 - **Warehousing:** PostgreSQL (local container)
 - **Transformation & tests:** dbt Core (staging view + data-quality gate)
 - **ML:** scikit-learn (T-learner; propensity comparator; round-1 model class and hyperparameters unchanged)
-- **Testing:** pytest (32 tests: generator invariants, leakage guard, hand-computed evaluation math, gate semantics, figure legibility, no-drift)
+- **Testing:** pytest (42 tests: generator invariants, leakage guard, hand-computed evaluation math, gate semantics, figure legibility + bounds, README claim-mutation guard, no-drift)
 - **Decision layer:** standalone, no database needed
 
 ## 🚀 How to run
@@ -187,7 +188,7 @@ generator, and the test suite proves both.
 │   ├── targeting_analysis.py     # standalone decision analysis -> report + JSON + figures
 │   ├── verify_report.py          # no-drift gate for report/JSON/README numbers
 │   └── verify_pipeline.sh        # in-container end-to-end + corrupt-data check
-├── tests/                       # pytest suite (32 tests)
+├── tests/                       # pytest suite (42 tests)
 ├── data/german_retail_data.csv  # committed SYNTHETIC dataset (regenerates byte-identically)
 └── reports/                     # generated analysis + figures (committed)
 ```
@@ -229,8 +230,8 @@ generator, and the test suite proves both.
   2.1 SE). The decisive evidence is allocation (35% vs 0% on true
   persuadables) and calibration (51.3 ± 7.2 pp vs 2.7 ± 1.7 pp).
 - Propensity's per-budget point estimates are noisy (126 ± 55 at the 5%
-  budget); its *negative* net revenue is the robust sign, negative at every
-  budget tested.
+  budget); its *negative* net revenue is the robust sign — negative at all
+  three, clearly so at 10% and 20%.
 - The ground-truth segment labels exist only because the world is synthetic.
   On real data the randomized-difference estimate stands on its own, but no
   allocation-by-true-segment check is possible without a holdout experiment.

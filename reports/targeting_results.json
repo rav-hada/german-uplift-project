@@ -12,6 +12,37 @@
     "scikit_learn": "1.3.0"
   },
   "primary_budget": 0.1,
+  "world_design": {
+    "alt_rule_text": {
+      "persuadable": "recency \u2264 60 days, value \u2265 EUR 800"
+    },
+    "coupon_discount": 0.2,
+    "rule_text": {
+      "lost_cause": ">300 days since last purchase",
+      "other": "everyone else",
+      "persuadable": "Bavaria, age < 30, \u226410 orders",
+      "sure_thing": ">10 past orders"
+    },
+    "rules": {
+      "lost_cause": {
+        "base_conversion": 0.01,
+        "coupon_effect_pp": 0.0
+      },
+      "other": {
+        "base_conversion": 0.05,
+        "coupon_effect_pp": 0.0
+      },
+      "persuadable": {
+        "base_conversion": 0.15,
+        "coupon_effect_pp": 50.0
+      },
+      "sure_thing": {
+        "base_conversion": 0.85,
+        "coupon_effect_pp": 2.0
+      }
+    },
+    "treatment_share": 0.5
+  },
   "worlds": {
     "alt": {
       "calibration": [

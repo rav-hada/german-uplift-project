@@ -42,6 +42,26 @@ def _svg(body, height):
             % (VIEW_W, height, VIEW_W, height, body))
 
 
+def _text_width(s, size):
+    """The same estimate the bounds test enforces (0.62 x size x chars)."""
+    return 0.62 * size * len(str(s))
+
+
+def _subtitle_lines(subtitle):
+    """One line if the subtitle fits the canvas, else two balanced lines -
+    the bounds contract forbids clipping, so long strings wrap instead."""
+    if _text_width(subtitle, 22) <= VIEW_W - 24:
+        return [str(subtitle)]
+    words = str(subtitle).split(" ")
+    best, best_diff = None, None
+    for i in range(1, len(words)):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        diff = abs(_text_width(a, 22) - _text_width(b, 22))
+        if best is None or diff < best_diff:
+            best, best_diff = (a, b), diff
+    return [best[0], best[1]]
+
+
 def _nice_step(axis_max):
     """Largest ladder step that keeps the axis at <= 5 tick labels."""
     for step in (1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000):
@@ -51,44 +71,62 @@ def _nice_step(axis_max):
 
 
 def qini_svg(curves, out_path, title, subtitle):
-    """curves: list of (strategy, [(coupons, gain), ...])."""
-    h, left, top, bottom = 460, 80, 100, 74
-    plot_w, plot_h = VIEW_W - left - 40, h - top - bottom
+    """curves: list of (strategy, [(coupons, gain), ...]).
+
+    The y axis extends below zero (a strategy whose cumulative gain dips
+    negative stays inside the plot with a scale, instead of hanging below
+    the axis line with none), and the legend sits OUTSIDE the plot, above
+    it, so no curve can cross it."""
+    sub_lines = _subtitle_lines(subtitle)
+    left, bottom = 80, 86
+    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600")]
+    for i, line in enumerate(sub_lines):
+        parts.append(_text(VIEW_W / 2, 72 + 30 * i, line, 22, fill=SUB,
+                           anchor="middle"))
+    ly = 72 + 30 * (len(sub_lines) - 1) + 34
+    for i, (name, _) in enumerate(curves):
+        parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>'
+                     % (left + 18, ly + 32 * i, STRATEGY_COLORS[name]))
+        parts.append(_text(left + 46, ly + 32 * i + 15, STRATEGY_LABELS[name], 22))
+    top = ly + 32 * len(curves) + 16
+    plot_w, plot_h = VIEW_W - left - 40, 240
+    h = top + plot_h + bottom
     x_max = max(max(x for x, _ in pts) for _, pts in curves)
     y_max = max(1.0, max(max(g for _, g in pts) for _, pts in curves)) * 1.08
-    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600"),
-             _text(VIEW_W / 2, 72, subtitle, 22, fill=SUB, anchor="middle")]
-    y_step = _nice_step(y_max)
-    yy = y_step
-    while yy <= y_max + 1e-9:
-        py = top + plot_h * (1 - yy / y_max)
+    y_min = min(0.0, min(min(g for _, g in pts) for _, pts in curves)) * 1.15
+
+    def px(v):
+        return left + plot_w * (v / x_max)
+
+    def py(g):
+        return top + plot_h * (1 - (g - y_min) / (y_max - y_min))
+
+    step = _nice_step(y_max - y_min)
+    tick = (int(y_min // step) + 1) * step
+    while tick <= y_max + 1e-9:
         parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>'
-                     % (left, py, left + plot_w, py, GRID))
-        parts.append(_text(left - 12, py + 7, "%d" % round(yy), 22, fill=SUB, anchor="end"))
-        yy += y_step
+                     % (left, py(tick), left + plot_w, py(tick), GRID))
+        parts.append(_text(left - 12, py(tick) + 7, "%d" % round(tick), 22,
+                           fill=SUB, anchor="end"))
+        tick += step
     x_step = _nice_step(x_max)
     xx = x_step
     while xx <= x_max + 1e-9:
-        px = left + plot_w * (xx / x_max)
-        parts.append(_text(px, top + plot_h + 32, "%d" % round(xx), 22, fill=SUB, anchor="middle"))
+        parts.append(_text(px(xx), top + plot_h + 32, "%d" % round(xx), 22,
+                           fill=SUB, anchor="middle"))
         xx += x_step
+    # the zero line is the x axis; a grid frame closes the negative band
+    parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
+                 % (left, py(0), left + plot_w, py(0), AXIS))
     parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
                  % (left, top, left, top + plot_h, AXIS))
-    parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
-                 % (left, top + plot_h, left + plot_w, top + plot_h, AXIS))
+    parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>'
+                 % (left, top + plot_h, left + plot_w, top + plot_h, GRID))
     for name, pts in curves:
         color = STRATEGY_COLORS[name]
-        poly = " ".join("%.1f,%.1f" % (left + plot_w * (x / x_max),
-                                       top + plot_h * (1 - g / y_max))
-                        for x, g in pts)
+        poly = " ".join("%.1f,%.1f" % (px(x), py(g)) for x, g in pts)
         parts.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="4" '
                      'stroke-linejoin="round" stroke-linecap="round"/>' % (poly, color))
-    ly = top + 44
-    for name, _ in curves:
-        color = STRATEGY_COLORS[name]
-        parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>' % (left + 18, ly, color))
-        parts.append(_text(left + 46, ly + 15, STRATEGY_LABELS[name], 22))
-        ly += 32
     parts.append(_text(left + plot_w / 2, h - 12,
                        "coupons sent  ->  incremental conversions",
                        22, fill=SUB, anchor="middle"))
@@ -97,17 +135,21 @@ def qini_svg(curves, out_path, title, subtitle):
 
 def allocation_svg(strategy_allocs, out_path, title, subtitle):
     """strategy_allocs: {strategy: {segment: share, 'coupons': n}} - one stacked bar each."""
-    h, top = 500, 124
+    sub_lines = _subtitle_lines(subtitle)
+    extra = 30 * (len(sub_lines) - 1)
+    h, top = 500 + extra, 124 + extra
     bar_w, bar_h, gap = 140, 230, 78
     n = len(strategy_allocs)
     total_w = n * bar_w + (n - 1) * gap
     x0 = (VIEW_W - total_w) / 2
-    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600"),
-             _text(VIEW_W / 2, 72, subtitle, 22, fill=SUB, anchor="middle")]
+    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600")]
+    for i, line in enumerate(sub_lines):
+        parts.append(_text(VIEW_W / 2, 72 + 30 * i, line, 22, fill=SUB,
+                           anchor="middle"))
     lx = x0
     for label in ["persuadable", "sure_thing", "lost_cause", "other"]:
-        parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>' % (lx, 90, SEGMENT_COLORS[label]))
-        parts.append(_text(lx + 26, 105, SEGMENT_LABELS[label], 22))
+        parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>' % (lx, 90 + extra, SEGMENT_COLORS[label]))
+        parts.append(_text(lx + 26, 105 + extra, SEGMENT_LABELS[label], 22))
         lx += 26 + 11.0 * len(SEGMENT_LABELS[label]) + 34
     for i, (strategy, alloc) in enumerate(strategy_allocs.items()):
         bx = x0 + i * (bar_w + gap)
@@ -136,7 +178,9 @@ def allocation_svg(strategy_allocs, out_path, title, subtitle):
 
 def calibration_svg(rows, out_path, title, subtitle):
     """rows: [{segment, n, predicted_uplift_pp, actual_uplift_pp, actual_uplift_se_pp}]"""
-    h, top = 520, 132
+    sub_lines = _subtitle_lines(subtitle)
+    extra = 30 * (len(sub_lines) - 1)
+    h, top = 520 + extra, 132 + extra
     left = 100
     bar_h = 200
     group_w = (VIEW_W - left - 20) / len(rows)
@@ -145,12 +189,14 @@ def calibration_svg(rows, out_path, title, subtitle):
                            abs(r["actual_uplift_pp"]) + r["actual_uplift_se_pp"])
                         for r in rows)) * 1.2
     y0 = top + bar_h  # y of 0 pp
-    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600"),
-             _text(VIEW_W / 2, 72, subtitle, 22, fill=SUB, anchor="middle")]
-    parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s" opacity="0.45"/>' % (left, 92, BLUE))
-    parts.append(_text(left + 26, 107, "predicted by the model", 22))
-    parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>' % (left + 280, 92, INK))
-    parts.append(_text(left + 306, 107, "measured on the holdout", 22))
+    parts = [_text(VIEW_W / 2, 42, title, 30, anchor="middle", weight="600")]
+    for i, line in enumerate(sub_lines):
+        parts.append(_text(VIEW_W / 2, 72 + 30 * i, line, 22, fill=SUB,
+                           anchor="middle"))
+    parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s" opacity="0.45"/>' % (left, 92 + extra, BLUE))
+    parts.append(_text(left + 26, 107 + extra, "predicted by the model", 22))
+    parts.append('<rect x="%.1f" y="%.1f" width="18" height="18" rx="4" fill="%s"/>' % (left + 280, 92 + extra, INK))
+    parts.append(_text(left + 306, 107 + extra, "measured on the holdout", 22))
     parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
                  % (left, y0, VIEW_W - 10, y0, AXIS))
     parts.append(_text(left - 12, y0 + 7, "0", 22, fill=SUB, anchor="end"))

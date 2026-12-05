@@ -25,6 +25,17 @@ import pandas as pd
 BAVARIA_SHARE = 0.30
 TICKET_MEAN, TICKET_SD = 100.0, 20.0
 COUPON_DISCOUNT = 0.2  # treated buyers pay 80% of the ticket (round-1 rule)
+TREATMENT_SHARE = 0.5  # coupons go to 50% of customers at random (round-1 rule)
+
+# The rule text the README's world table shows (documentation-as-code: the
+# numeric cells come from RULES; these strings state the rule conditions).
+RULE_TEXT = {
+    "main": {"sure_thing": ">10 past orders",
+             "persuadable": "Bavaria, age < 30, ≤10 orders",
+             "lost_cause": ">300 days since last purchase",
+             "other": "everyone else"},
+    "alt": {"persuadable": "recency ≤ 60 days, value ≥ EUR 800"},
+}
 
 RULES = {
     "main": {"sure_thing": (0.85, 0.02), "persuadable": (0.15, 0.50),
@@ -87,7 +98,7 @@ def make_customers(n=20000, seed=42, world="main"):
         recency_days = int(rng.integers(1, 365))
         history_orders = int(rng.integers(1, 20))
         history_value_eur = int(rng.integers(50, 2000))
-        treatment_group = int(rng.random() < 0.5)
+        treatment_group = int(rng.random() < TREATMENT_SHARE)
 
         segment = segment_of(world, is_bavaria, age, history_orders,
                             recency_days, history_value_eur)

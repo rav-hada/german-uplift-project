@@ -27,6 +27,7 @@ import pandas as pd
 import sklearn
 
 from uplift import config, evaluate, figures
+from uplift import generator as world_design_source
 from uplift.generator import make_customers
 from uplift.model import fit_propensity, fit_t_learner, holdout_split
 from uplift.validation import check_frame, normalize
@@ -297,6 +298,16 @@ def main(argv=None):
         "date": args.date,
         "primary_budget": config.PRIMARY_BUDGET,
         "budgets": list(config.BUDGET_SHARES),
+        "world_design": {
+            "treatment_share": world_design_source.TREATMENT_SHARE,
+            "coupon_discount": world_design_source.COUPON_DISCOUNT,
+            "rules": {seg: {"base_conversion": base,
+                            "coupon_effect_pp": 100 * effect}
+                      for seg, (base, effect)
+                      in world_design_source.RULES["main"].items()},
+            "rule_text": world_design_source.RULE_TEXT["main"],
+            "alt_rule_text": world_design_source.RULE_TEXT["alt"],
+        },
         "worlds": results,
         "environment": {
             "python": platform.python_version(),
@@ -330,19 +341,19 @@ def main(argv=None):
          ("uplift", "propensity", "blanket")],
         os.path.join(args.figures_dir, "qini_curves.svg"),
         "Uplift vs propensity vs blanket",
-        "Per-coupon incremental conversions (holdout)",
+        "Simulated world · cumulative incremental conversions (holdout)",
     )
     figures.allocation_svg(
         fig_data_alloc,
         os.path.join(args.figures_dir, "coupon_allocation.svg"),
         "Where the coupons go (10% budget)",
-        "True segments from the generator's hidden rules",
+        "Simulated world · true segments from the generator's hidden rules",
     )
     figures.calibration_svg(
         main_world["calibration"],
         os.path.join(args.figures_dir, "segment_calibration.svg"),
         "Predicted vs measured uplift",
-        "By true segment (holdout, ±SE)",
+        "Simulated world · by true segment (holdout, ±SE)",
     )
 
     p = main_world["strategies"][pb]
