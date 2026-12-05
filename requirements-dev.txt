@@ -1,0 +1,2 @@
+# Local development / verification only; the Docker image builds from requirements.txt.
+pytest==8.3.4

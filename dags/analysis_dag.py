@@ -15,14 +15,9 @@ with DAG(
     catchup=False
 ) as dag:
 
-    # COMMAND EXPLANATION:
-    # 1. pip install --user scikit-learn: Installs library for the current user (airflow)
-    # 2. &&: If that works, then...
-    # 3. python ...: Run the script
-    
-    install_and_run = "pip install --user scikit-learn && python /opt/airflow/scripts/uplift_analysis.py"
-
+    # The custom Docker image bakes requirements.txt (incl. scikit-learn),
+    # so the task only runs the analysis entrypoint - no runtime installs.
     run_model = BashOperator(
         task_id='run_t_learner',
-        bash_command=install_and_run
+        bash_command='python /opt/airflow/scripts/uplift_analysis.py'
     )

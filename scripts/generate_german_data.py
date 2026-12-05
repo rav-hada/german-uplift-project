@@ -1,91 +1,45 @@
-import pandas as pd
-import numpy as np
-from faker import Faker
+"""Regenerate the committed synthetic dataset (data/german_retail_data.csv).
+
+SYNTHETIC DATA - the customers, the campaign and the purchases are simulated
+(round-1 world, unchanged rules; see scripts/uplift/generator.py). The
+generation is deterministic: the same n + seed + world regenerates a
+byte-identical CSV, which is what makes every figure and number in this repo
+reproducible from the committed generator alone.
+"""
+import argparse
 import os
+import sys
 
-# Initialize Faker with German locale
-fake = Faker('de_DE')
-np.random.seed(42)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-def generate_data(n=20000):
-    print(f"Generating {n} rows of synthetic German E-commerce data...")
-    data = []
-    
-    for _ in range(n):
-        # 1. User Features
-        profile = fake.profile()
-        
-        # --- LOGIC FIX: Force 30% of users to be Bavarian ---
-        # We overwrite the random city to ensure we have enough signal for the model.
-        if np.random.random() < 0.30:
-            is_bavaria = 1
-            city = 'München' # Force a Bavarian city
-        else:
-            is_bavaria = 0
-            city = profile['residence'] # Keep the random city
-            
-        age = np.random.randint(18, 70)
-        
-        # Past Behavior
-        recency = np.random.randint(1, 365) 
-        frequency = np.random.randint(1, 20) 
-        monetary = np.random.randint(50, 2000) 
-        
-        # 2. Treatment Assignment (50/50 Split)
-        treatment = np.random.choice([0, 1], p=[0.5, 0.5])
-        
-        # 3. Causal Logic (The "Hidden Rules")
-        base_prob = 0.05 
-        uplift = 0.0     
-        
-        if frequency > 10:
-            # Segment 1: Loyal Customers (Sure Things)
-            base_prob += 0.80 
-            uplift = 0.02
-        elif is_bavaria and age < 30:
-            # Segment 2: Young Bavarians (Persuadables) - TARGET
-            # Now that we forced 30% is_bavaria, this segment will be large.
-            base_prob += 0.10
-            uplift = 0.50 
-        elif recency > 300:
-            # Segment 3: Lost Causes
-            base_prob = 0.01
-            uplift = 0.0
-            
-        # Calculate Probability
-        prob_buy = base_prob + (uplift if treatment == 1 else 0)
-        prob_buy = min(max(prob_buy, 0), 1)
-        
-        # Simulate Outcome
-        conversion = np.random.choice([0, 1], p=[1-prob_buy, prob_buy])
-        
-        # Calculate Spend
-        spend = 0
-        if conversion == 1:
-            avg_ticket = np.random.normal(100, 20)
-            spend = avg_ticket * 0.8 if treatment == 1 else avg_ticket
-            spend = round(spend, 2)
+from uplift.generator import make_customers, segment_of
 
-        data.append({
-            'user_id': fake.uuid4(),
-            'name': profile['name'],
-            'city': city,
-            'is_bavaria': is_bavaria,
-            'age': age,
-            'recency_days': recency,
-            'history_orders': frequency,
-            'history_value_eur': monetary,
-            'treatment_group': treatment,
-            'conversion': conversion,
-            'spend_eur': spend
-        })
-        
-    return pd.DataFrame(data)
+DEFAULT_OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "data", "german_retail_data.csv")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Regenerate the synthetic dataset")
+    parser.add_argument("--n", type=int, default=20000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--world", default="main", choices=["main", "alt"])
+    parser.add_argument("--out", default=DEFAULT_OUT)
+    args = parser.parse_args(argv)
+
+    df = make_customers(n=args.n, seed=args.seed, world=args.world)
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    df.to_csv(args.out, index=False)
+
+    segments = [segment_of(args.world, r.is_bavaria, r.age, r.history_orders,
+                           r.recency_days, r.history_value_eur)
+                for r in df.itertuples()]
+    print("SYNTHETIC data written to %s" % args.out)
+    print("rows: %d | Bavaria share: %.1f%% | conversion rate: %.1f%%"
+          % (len(df), 100 * df["is_bavaria"].mean(), 100 * df["conversion"].mean()))
+    for label in ["persuadable", "sure_thing", "lost_cause", "other"]:
+        print("true '%s' customers: %d" % (label, segments.count(label)))
+    return 0
+
 
 if __name__ == "__main__":
-    # Ensure correct path to the data folder
-    output_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'german_retail_data.csv')
-    
-    df = generate_data(n=20000)
-    df.to_csv(output_path, index=False)
-    print(f"✅ Success! Data saved to: {output_path}")
+    sys.exit(main())
