@@ -8,5 +8,7 @@ scikit-learn==1.3.0
 # Pipeline & Transformation
 dbt-core==1.7.0
 dbt-postgres==1.7.0
+# protobuf >= 5 crashes dbt 1.7 (MessageToJson TypeError); pinned below 5.
+protobuf==4.25.9
 psycopg2-binary==2.9.9
 sqlalchemy==1.4.39

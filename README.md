@@ -76,7 +76,7 @@ Access the Airflow UI at `http://localhost:8080` (User/Pass: `admin`/`admin`).
 2.  **Trigger `1_ingest_german_data`:**
     * Loads CSV to Postgres.
     * **Automatically** triggers dbt to clean data and rebuild views (`stg_german_retail`).
-    * dbt also runs its **data tests** (`dbt test`): unique and non-null customer IDs, 0/1-only flags, non-null metrics — a failing test stops the pipeline before bad data reaches the model.
+    * dbt also runs its **data tests** (`dbt test`): unique and non-null customer IDs, 0/1-only flags, non-null metrics — a failing test stops the pipeline before bad data reaches the model. **Correction in this commit:** dbt 1.7 silently ignored the `data_tests:` key this file previously used, so these tests were not actually running before this fix — the key is renamed to `tests:` and the tests run from this commit on.
 3.  **Trigger `2_uplift_analysis`:**
     * Runs the T-Learner model.
     * Outputs the Uplift Scores in the logs.
