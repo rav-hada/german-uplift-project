@@ -45,7 +45,8 @@ def _readme_claims(payload):
     up, pr, bl = p["uplift"], p["propensity"], p["blanket"]
     row = "| %s | %s | %s | %s |"
     return [
-        "Tested on {:,} simulated retail customers".format(main["n_rows"]),
+        "In a simulated shop of {:,} retail customers, {:,} of them held out for testing".format(
+            main["n_rows"], main["n_test"]),
         "**{:+,.0f}".format(up["net_eur_per_1000"]).replace("**+", "**+EUR ")
         + " net revenue per 1,000 coupons**",
         "loses EUR {:,.0f} on the same budget".format(-pr["net_eur_per_1000"]),

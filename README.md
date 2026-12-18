@@ -2,7 +2,7 @@
 
 **The problem.** A retailer can afford coupons for one customer in ten. Giving them to the likeliest buyers looks sensible, and it loses money: those customers would have bought anyway.
 
-**The result.** Tested on 20,000 simulated retail customers, ranking people by how much a coupon changes their decision earns **+EUR 9,504 net revenue per 1,000 coupons**. Ranking by likelihood to buy loses EUR 11,188 on the same budget.
+**The result.** In a simulated shop of 20,000 retail customers, 4,000 of them held out for testing, ranking people by how much a coupon changes their decision earns **+EUR 9,504 net revenue per 1,000 coupons**. Ranking by likelihood to buy loses EUR 11,188 on the same budget.
 
 **Why it works.** The coupons bring **224 extra sales per 1,000**, against 60 for the likely-to-buy ranking and 49 at random, because 35% of them reach customers a coupon can persuade.
 
@@ -41,7 +41,7 @@ flowchart LR
 3. **Spend the budget.** Coupons go to the highest scores, at 5%, 10% and 20% budgets.
 4. **Compare fairly.** All three approaches are measured on the same held-out customers, using the random split.
 
-The models never see which customers are persuadable. A second simulated shop with different rules gives the same answer. Details are in [docs/method.md](docs/method.md), and the full output is in [the analysis report](reports/targeting_analysis_2026-12-05.md).
+The models never see which customers are persuadable. In a second simulated shop with different rules, the same ranking wins again at the 10% budget. Details are in [docs/method.md](docs/method.md), and the full output is in [the analysis report](reports/targeting_analysis_2026-12-05.md).
 
 ## Run it
 
