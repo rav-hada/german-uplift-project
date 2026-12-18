@@ -8,9 +8,7 @@ standalone path and the tests, so the checks also hold without a database.
 The Python transform below mirrors the dbt staging view
 (stg_german_retail.sql): renames and casts only, no business logic.
 """
-from typing import List
 
-import pandas as pd
 
 STAGED_COLUMNS = ["user_id", "user_name", "city", "age", "is_bavaria",
                  "treatment_group", "has_converted", "recency_days",

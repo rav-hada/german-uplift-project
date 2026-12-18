@@ -24,7 +24,22 @@ What a marketing team can take from this:
 
 - **Judge targeting by money per coupon.** The likeliest buyers score well on conversion and still lose money.
 - **Keep the budget tight.** Net revenue per 1,000 coupons falls from EUR +23,241 at a 5% budget to EUR +4,248 at 20%, as coupons run past the customers they can change.
-- **Run the same check on a real campaign.** It needs one thing: a group that was sent coupons at random.
+- **Try it on your own campaign.** It needs one thing: a group chosen at random.
+
+## Does it hold on a real campaign?
+
+Yes. The same models, with nothing tuned, were run on [Kevin Hillstrom's public email test](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html): 42,693 real customers, half of them randomly sent an email.
+
+Extra site visits per 1,000 emails, with 95% intervals:
+
+| Share of customers emailed | Rank by who the email persuades | Rank by likely to visit | Difference |
+|---|---:|---:|---:|
+| 10% | 75 (52 to 98) | 50 (26 to 76) | 25 (-6 to 54) |
+| 20% | 77 (63 to 92) | 49 (33 to 66) | 28 (8 to 46) |
+| 30% | 75 (64 to 87) | 58 (45 to 71) | 17 (3 to 31) |
+| 50% | 75 (65 to 84) | 54 (43 to 63) | 21 (14 to 29) |
+
+Emailing at random brings 45. Across all budgets, the gain over random sending (Qini area) is **7.6 (5.7 to 9.4)** against **2.4 (0.7 to 4.2)**. The 10% budget was the comparison fixed in advance, and there the interval still includes zero; from 20% upwards the difference is clear. Spend per email was too variable to separate the two rankings. [Full results](reports/real_campaign.md).
 
 ## How it works
 
@@ -54,7 +69,8 @@ python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 
 python scripts/targeting_analysis.py   # the results table, report and figures
-python -m pytest                       # 42 tests
+python scripts/real_campaign_check.py  # the real email campaign
+python -m pytest                       # 46 tests
 python scripts/verify_report.py        # checks every published number against a fresh run
 ```
 
@@ -77,10 +93,10 @@ scripts/uplift/     the core: simulated shop, models, scoring, figures
 scripts/            command-line entry points and the published-number check
 dags/               Airflow: load and test, then analyse
 dbt_project/        staging model and 20 data tests
-data/               the simulated customers, rebuilt exactly by the generator
-reports/            generated report, figures and raw results
+data/               the simulated customers, and the public Hillstrom email test
+reports/            generated reports, figures and raw results
 docs/method.md      the simulated shop, statistics, second world, scope
-tests/              42 tests
+tests/              46 tests
 ```
 
 ## Licence

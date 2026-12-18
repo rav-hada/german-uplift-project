@@ -1,6 +1,4 @@
 """The frame-level gate must mirror the dbt tests: reject what dbt rejects."""
-import pandas as pd
-import pytest
 
 from uplift.generator import make_customers
 from uplift.validation import STAGED_COLUMNS, check_frame, normalize

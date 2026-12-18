@@ -6,7 +6,6 @@ unbiased estimate of the coupon's incremental effect. Ground-truth segment
 labels come from the generator's hidden rules and are evaluation-only.
 """
 import numpy as np
-import pandas as pd
 
 from . import config
 from .generator import segment_of

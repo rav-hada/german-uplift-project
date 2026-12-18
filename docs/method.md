@@ -62,10 +62,16 @@ The same code and settings run on a second simulated shop, where the persuadable
 
 At a 20% budget the uplift ranking in this second shop runs past its persuadable customers and net revenue turns negative (EUR -4,832 ± 3,168), which is why the budget matters as much as the ranking.
 
+## The real campaign
+
+`scripts/real_campaign_check.py` uses Kevin Hillstrom's public MineThatData email test from 2008. The women's email is compared with no email, and the outcome is a site visit within two weeks. These choices, the models and the 10% primary budget were fixed before any result was seen.
+
+Every customer is scored by models trained on the other four fifths of the data. The 95% intervals come from 2,000 resamples of customers with the scores held fixed, so they do not include the variation from retraining the models.
+
 ## Data tests
 
 dbt runs 20 named tests (15 schema tests + 5 range tests) before the model sees any data. The same range checks exist in `scripts/uplift/validation.py` for runs without a database.
 
 ## Scope
 
-The customers are simulated, so the euro amounts describe this shop. What carries over to a real campaign is the method: assign some coupons at random, rank by the change they cause, and compare net revenue per coupon with the current ranking.
+The coupon customers are simulated, so the euro amounts describe this shop. The real campaign measures visits from an email, not profit from a coupon. What carries over to a real campaign is the method: assign some coupons at random, rank by the change they cause, and compare net revenue per coupon with the current ranking.
