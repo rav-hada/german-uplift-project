@@ -3,7 +3,7 @@ retail_project:
   outputs:
     dev:
       type: postgres
-      host: postgres      # Connects to the docker service named 'postgres'
+      host: "{{ env_var('POSTGRES_HOST', 'postgres') }}"  # the Compose service by default
       user: airflow
       password: airflow
       port: 5432

@@ -1,7 +1,6 @@
 """Models: the T-learner and the propensity comparator.
 
-Both are the round-1 model class and hyperparameters (RandomForest, 100
-trees, depth 5, seed 42) - only the code around them changed in round 2.
+Both use the same RandomForest settings (100 trees, depth 5, seed 42).
 """
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split

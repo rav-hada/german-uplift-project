@@ -1,5 +1,5 @@
-"""Guards for the dbt gate defects Gauge found: the dbt-1.7-readable key,
-the five range tests, and the protobuf pin."""
+"""Guards for the dbt gate: the dbt-1.7-readable key, the five range tests,
+and the protobuf pin."""
 import os
 import re
 
@@ -21,8 +21,8 @@ def test_schema_yml_uses_the_dbt_1_7_tests_key():
     text = open(SCHEMA, encoding="utf-8").read()
     assert "data_tests:" not in text, (
         "schema.yml must use the `tests:` key - `data_tests` is dbt 1.8+ "
-        "and dbt 1.7 silently ignores it, which is exactly the empty-gate "
-        "defect this test exists to prevent")
+        "and dbt 1.7 silently ignores it, "
+        "which would leave the gate empty")
     assert text.count("\n        tests:") >= 11
 
 

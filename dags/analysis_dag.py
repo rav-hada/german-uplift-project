@@ -19,5 +19,5 @@ with DAG(
     # so the task only runs the analysis entrypoint - no runtime installs.
     run_model = BashOperator(
         task_id='run_t_learner',
-        bash_command='python /opt/airflow/scripts/uplift_analysis.py'
+        bash_command='python "$AIRFLOW_HOME/scripts/uplift_analysis.py"'
     )

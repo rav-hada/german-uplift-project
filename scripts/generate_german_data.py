@@ -1,7 +1,7 @@
 """Regenerate the committed synthetic dataset (data/german_retail_data.csv).
 
 SYNTHETIC DATA - the customers, the campaign and the purchases are simulated
-(round-1 world, unchanged rules; see scripts/uplift/generator.py). The
+(rules in scripts/uplift/generator.py). The
 generation is deterministic: the same n + seed + world regenerates a
 byte-identical CSV, which is what makes every figure and number in this repo
 reproducible from the committed generator alone.

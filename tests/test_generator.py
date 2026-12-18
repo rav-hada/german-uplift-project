@@ -87,7 +87,7 @@ def test_alt_world_moves_the_rule():
     assert (pers["history_value_eur"] >= 800).all()
     t_p, c_p = _rates(labeled, "persuadable")
     assert t_p - c_p >= 0.20          # designed +35pp
-    # the round-1 Bavaria hunch has no power in the alt world
+    # the Bavaria rule has no power in the alt world
     hunch = df[(df["is_bavaria"] == 1) & (df["age"] < 30) & (df["history_orders"] <= 10)
                & (df["recency_days"] > 60)]
     t_h = hunch[hunch["treatment_group"] == 1]["conversion"].mean()

@@ -7,29 +7,25 @@ from sqlalchemy import create_engine, text
 import os
 
 def load_data():
-    # 1. Connect to Database
-    db_connection_str = 'postgresql+psycopg2://airflow:airflow@postgres/airflow'
+    host = os.getenv('POSTGRES_HOST', 'postgres')
+    db_connection_str = f'postgresql+psycopg2://airflow:airflow@{host}/airflow'
     db_connection = create_engine(db_connection_str)
     
-    # 2. Find the CSV file
-    csv_path = '/opt/airflow/data/german_retail_data.csv'
+    csv_path = os.path.join(os.environ['AIRFLOW_HOME'], 'data', 'german_retail_data.csv')
     
     if not os.path.exists(csv_path):
-        print(f"❌ Error: File not found at {csv_path}")
-        return
+        raise FileNotFoundError(csv_path)
 
     print(f"Reading file: {csv_path}")
     df = pd.read_csv(csv_path)
     
-    # --- FIX 1: SOLVING THE COMMIT ERROR ---
-    print("⚠️ Dropping old table and dependent views (CASCADE)...")
+    # The staging view depends on this table, so drop both before reloading.
     with db_connection.connect() as conn:
         conn.execution_options(autocommit=True).execute(text("DROP TABLE IF EXISTS raw_retail_data CASCADE;"))
-    # ---------------------------------------
 
     print(f"Loading {len(df)} rows into Postgres...")
     df.to_sql('raw_retail_data', db_connection, if_exists='replace', index=False)
-    print("✅ Success! Data loaded.")
+    print("Data loaded.")
 
 default_args = {
     'owner': 'airflow',
@@ -53,14 +49,14 @@ with DAG(
     # TASK 2: Run dbt (Bash)
     transform_task = BashOperator(
         task_id='run_dbt_transform',
-        bash_command='dbt run --project-dir /opt/airflow/dbt_project --profiles-dir /opt/airflow/dbt_project'
+        bash_command='dbt run --project-dir "$AIRFLOW_HOME/dbt_project" --profiles-dir "$AIRFLOW_HOME/dbt_project"'
     )
 
     # TASK 3: Data-quality gate (Bash)
     # A failing test fails the task, so the uplift DAG never runs on bad data.
     test_task = BashOperator(
         task_id='run_dbt_tests',
-        bash_command='dbt test --project-dir /opt/airflow/dbt_project --profiles-dir /opt/airflow/dbt_project'
+        bash_command='dbt test --project-dir "$AIRFLOW_HOME/dbt_project" --profiles-dir "$AIRFLOW_HOME/dbt_project"'
     )
 
     # Set dependency

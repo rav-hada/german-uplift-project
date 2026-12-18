@@ -11,19 +11,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-try:
-    from uplift import config, evaluate
-    from uplift.model import fit_propensity, fit_t_learner, holdout_split
-    from uplift.validation import check_frame, normalize
-except ImportError:  # container fallback: user site-packages, as in round 1
-    sys.path.append("/home/airflow/.local/lib/python3.8/site-packages")
-    from uplift import config, evaluate
-    from uplift.model import fit_propensity, fit_t_learner, holdout_split
-    from uplift.validation import check_frame, normalize
-
 import pandas as pd
 
-DEFAULT_DB_URL = "postgresql+psycopg2://airflow:airflow@postgres/airflow"
+from uplift import config, evaluate
+from uplift.model import fit_propensity, fit_t_learner, holdout_split
+from uplift.validation import check_frame, normalize
+
+DEFAULT_DB_URL = ("postgresql+psycopg2://airflow:airflow@%s/airflow"
+                  % os.environ.get("POSTGRES_HOST", "postgres"))
 
 
 def load_staged(csv_path, db_url):

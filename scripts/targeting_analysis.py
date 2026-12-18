@@ -128,7 +128,7 @@ def build_report(payload, date_str):
     A("")
     A("1. **Who should get the next coupon? (chosen)** - the decision the pipeline's")
     A("   scores exist for; it has the comparator companies actually run (propensity")
-    A("   ranking), the randomized assignment supports an honest holdout estimate,")
+    A("   ranking), the randomized assignment supports an unbiased holdout estimate,")
     A("   and the cost of being wrong is concrete margin.")
     A("2. *Did the campaign break even?* - one aggregate number; a t-test on the whole")
     A("   campaign, not a targeting decision. Rejected: it exercises no model and")
@@ -149,7 +149,7 @@ def build_report(payload, date_str):
     A("  (conversion(treated) - conversion(control) per selected group) - no")
     A("  model assumption needed for that difference.")
     A("- Ground-truth segment labels are evaluation-only, never model features.")
-    A("- Model class and hyperparameters unchanged from round 1 (RandomForest, 100")
+    A("- Model class and hyperparameters fixed in advance (RandomForest, 100")
     A("  trees, depth 5); nothing was tuned on the holdout.")
     A("- Fixed seeds, pinned `requirements.txt`; reruns are byte-identical")
     A("  (`scripts/verify_report.py` proves it and the test suite checks it).")
@@ -182,7 +182,7 @@ def build_report(payload, date_str):
               + p["propensity"]["inc_per_1000_se"] ** 2) ** 0.5
     cal = {row["segment"]: row for row in main["calibration"]}
     cal_a = {row["segment"]: row for row in alt["calibration"]}
-    A("Sized honestly: the uplift-vs-propensity gap at this budget is %.0f ± %.0f"
+    A("The uplift-vs-propensity gap at this budget is %.0f ± %.0f"
       % (gap, gap_se))
     A("per 1,000 coupons (%.1f SE) - real, but one draw of one holdout. The"
       % (gap / gap_se))
@@ -202,7 +202,7 @@ def build_report(payload, date_str):
     A("")
     A("## Calibration: the model rediscovers the world's true segments")
     A("")
-    A("Round 1 hand-coded the 'Young Bavarian' hunch. Round 2's model was given")
+    A("The model was given")
     A("no segment rule at all - the table below is its predicted uplift against")
     A("the holdout's measured treated-control difference, grouped by what was")
     A("actually true:")
@@ -221,7 +221,7 @@ def build_report(payload, date_str):
     A("The same pipeline, same seeds, same hyperparameters - but the world's")
     A("persuadables are now defined by purchase history (recency <= 60 days and")
     A("history value >= EUR 800) instead of region and age, so anything that")
-    A("merely re-learns the round-1 Bavaria rule fails. Results at the 10% budget")
+    A("merely re-learns the Bavaria rule fails. Results at the 10% budget")
     A("on that world's holdout:")
     A("")
     L.extend(_strategy_table(alt, pb))
@@ -257,7 +257,7 @@ def build_report(payload, date_str):
     A("who buy at 85% with or without a coupon - so the 20% discount is a pure")
     A("giveaway, while it misses the customers who only convert when treated.")
     A("")
-    A("## Recommendation a hiring manager can judge")
+    A("## Recommendation")
     A("")
     A("1. Judge a targeting model by incremental conversions and net revenue per")
     A("   coupon, measured against what the company actually runs - never by")

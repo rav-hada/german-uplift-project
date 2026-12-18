@@ -16,7 +16,7 @@ figure below already carries the cost of the coupon.
 
 1. **Who should get the next coupon? (chosen)** - the decision the pipeline's
    scores exist for; it has the comparator companies actually run (propensity
-   ranking), the randomized assignment supports an honest holdout estimate,
+   ranking), the randomized assignment supports an unbiased holdout estimate,
    and the cost of being wrong is concrete margin.
 2. *Did the campaign break even?* - one aggregate number; a t-test on the whole
    campaign, not a targeting decision. Rejected: it exercises no model and
@@ -36,7 +36,7 @@ figure below already carries the cost of the coupon.
   (conversion(treated) - conversion(control) per selected group) - no
   model assumption needed for that difference.
 - Ground-truth segment labels are evaluation-only, never model features.
-- Model class and hyperparameters unchanged from round 1 (RandomForest, 100
+- Model class and hyperparameters fixed in advance (RandomForest, 100
   trees, depth 5); nothing was tuned on the holdout.
 - Fixed seeds, pinned `requirements.txt`; reruns are byte-identical
   (`scripts/verify_report.py` proves it and the test suite checks it).
@@ -76,7 +76,7 @@ Reading the 10% budget: uplift ranking turns 400 coupons into 224 ± 49
 incremental conversions per 1,000 sent; the propensity ranking, the common practice, gets 60 ± 38 - and its selections buy LESS net revenue
 than the same customers would have paid without the coupon (EUR -11,188 per 1,000).
 
-Sized honestly: the uplift-vs-propensity gap at this budget is 164 ± 61
+The uplift-vs-propensity gap at this budget is 164 ± 61
 per 1,000 coupons (2.7 SE) - real, but one draw of one holdout. The
 tighter evidence is where the coupons land (35% of uplift's coupons go
 to true persuadables vs 0% for propensity) and the calibration table
@@ -90,7 +90,7 @@ confirmations.
 
 ## Calibration: the model rediscovers the world's true segments
 
-Round 1 hand-coded the 'Young Bavarian' hunch. Round 2's model was given
+The model was given
 no segment rule at all - the table below is its predicted uplift against
 the holdout's measured treated-control difference, grouped by what was
 actually true:
@@ -109,7 +109,7 @@ actually true:
 The same pipeline, same seeds, same hyperparameters - but the world's
 persuadables are now defined by purchase history (recency <= 60 days and
 history value >= EUR 800) instead of region and age, so anything that
-merely re-learns the round-1 Bavaria rule fails. Results at the 10% budget
+merely re-learns the Bavaria rule fails. Results at the 10% budget
 on that world's holdout:
 
 | Strategy | Coupons | Incr. conversions per 1,000 coupons | Net revenue per 1,000 coupons | Coupons to true persuadables |
@@ -138,7 +138,7 @@ figure: propensity sends 100% of its coupons to sure things - customers
 who buy at 85% with or without a coupon - so the 20% discount is a pure
 giveaway, while it misses the customers who only convert when treated.
 
-## Recommendation a hiring manager can judge
+## Recommendation
 
 1. Judge a targeting model by incremental conversions and net revenue per
    coupon, measured against what the company actually runs - never by

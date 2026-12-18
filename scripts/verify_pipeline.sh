@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end pipeline check - runs INSIDE the Docker environment.
-# Requires Docker Desktop running. The build machine has no container
-# runtime; see "Gate history" in the README for what has been run there.
+# Requires the stack from `docker compose up -d --build` to be running.
 #
 #   scripts/verify_pipeline.sh            happy path: generate -> load -> dbt run -> dbt test -> analysis
 #   scripts/verify_pipeline.sh --corrupt  inject bad rows first; the dbt gate MUST reject them

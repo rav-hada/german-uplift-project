@@ -1,22 +1,20 @@
 """Deterministic synthetic customer world (SYNTHETIC DATA - no real persons).
 
-Round 1 generated this world with Faker; Faker was never in requirements.txt,
-its multi-line addresses broke CSV row counts, and its output drifts across
-versions. This generator uses fixed name/city pools and one numpy Generator,
+Fixed name and city pools and one numpy Generator, no third-party data library,
 so the committed CSV and every downstream figure regenerate byte-identically.
 
 The "hidden rules" below are the designed truth of the world. The analysis
 never uses them as features; they exist so holdout results can be checked
 against what is actually true.
 
-main world (round-1 rules, unchanged):
+main world (the default):
   sure_thing  history_orders > 10            -> buys anyway (85%), coupon +2pp
   persuadable Bavaria, age < 30, orders <= 10 -> buys only with coupon (15% -> 65%)
   lost_cause  recency > 300 (otherwise)       -> ~never buys, coupon does nothing
   other                                        -> 5%, coupon does nothing
 
 alt world (the anti-hardcode check): the persuadable rule shares nothing
-with the round-1 hunch - recency <= 60 and history_value >= 800 instead of
+with the main world's - recency <= 60 and history_value >= 800 instead of
 region/age - so a pipeline that merely re-encodes the known answer fails it.
 """
 import numpy as np
@@ -24,8 +22,8 @@ import pandas as pd
 
 BAVARIA_SHARE = 0.30
 TICKET_MEAN, TICKET_SD = 100.0, 20.0
-COUPON_DISCOUNT = 0.2  # treated buyers pay 80% of the ticket (round-1 rule)
-TREATMENT_SHARE = 0.5  # coupons go to 50% of customers at random (round-1 rule)
+COUPON_DISCOUNT = 0.2  # treated buyers pay 80% of the ticket
+TREATMENT_SHARE = 0.5  # coupons go to 50% of customers at random
 
 # The rule text the README's world table shows (documentation-as-code: the
 # numeric cells come from RULES; these strings state the rule conditions).

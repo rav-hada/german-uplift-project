@@ -2,12 +2,11 @@
 
 SEED = 42
 
-# Round-1 feature set, unchanged.
 FEATURES = ["recency_days", "history_orders", "history_value_eur", "is_bavaria", "age"]
 TARGET = "has_converted"
 TREATMENT = "treatment_group"
 
-# Round-1 model class and hyperparameters, unchanged.
+# One fixed model setting for every ranking; nothing is tuned on the holdout.
 MODEL_PARAMS = {"n_estimators": 100, "max_depth": 5, "random_state": SEED}
 
 # Holdout discipline: models see train only; every reported number is test.

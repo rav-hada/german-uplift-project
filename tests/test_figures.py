@@ -62,9 +62,9 @@ def test_all_text_legible_at_phone_width(tmp_path):
 
 
 def test_all_text_fits_inside_the_canvas(tmp_path):
-    """Regression guard for the clipping Gauge found: every text's estimated
+    """No clipped labels: every text's estimated
     extent (0.62 x font-size x characters, anchor-aware) must stay inside
-    the canvas - long strings must be shortened or split by the builders."""
+    the canvas - long strings must be shortened or split."""
     _build_all(tmp_path)
     for path in sorted(tmp_path.glob("*.svg")):
         root = ET.fromstring(path.read_text())
@@ -111,9 +111,8 @@ def test_calibration_shows_segment_labels(tmp_path):
 
 
 def test_simulated_world_label_on_every_figure(tmp_path):
-    """Regression guard: the verifier found all three figures had lost the
-    'Simulated world' label - a figure shared alone no longer says the
-    data is synthetic. The qini subtitle also says the axis is cumulative."""
+    """Every figure carries the 'Simulated world' label, so a figure shared
+    on its own still says the data is synthetic. The qini subtitle also says the axis is cumulative."""
     figures.qini_svg(CURVES, str(tmp_path / "q.svg"), "t",
                      "Simulated world · cumulative incremental conversions (holdout)")
     figures.allocation_svg(ALLOCS, str(tmp_path / "alloc.svg"), "t",
@@ -153,7 +152,7 @@ def test_long_subtitles_wrap_instead_of_clipping(tmp_path):
 def test_qini_negative_dip_stays_inside_the_plot(tmp_path):
     """The random strategy dips below zero: the y axis must extend below 0
     with a zero line and a scale, instead of letting the curve hang off
-    the bottom of the plot (the verifier's render finding)."""
+    the bottom of the plot."""
     curves = [("blanket", [(0, 0), (50, -3), (100, -5), (150, -2), (200, 1)]),
               ("uplift", [(0, 0), (50, 12), (100, 24), (150, 30), (200, 33)]),
               ("propensity", [(0, 0), (50, 1), (100, 2), (150, 3), (200, 3)])]

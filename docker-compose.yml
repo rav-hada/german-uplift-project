@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # SERVICE 1: The Database (Postgres)
   postgres:
@@ -12,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "airflow"]
       interval: 10s
@@ -20,7 +18,7 @@ services:
 
   # SERVICE 2: The Orchestrator (Airflow)
   airflow-webserver:
-    build: .  # <-- Forces usage of your custom Dockerfile
+    build: .
     container_name: german_project_airflow
     depends_on:
       postgres:
@@ -50,7 +48,7 @@ services:
 
   # SERVICE 3: Airflow Scheduler
   airflow-scheduler:
-    build: .  # <-- Forces usage of your custom Dockerfile
+    build: .
     container_name: german_project_scheduler
     depends_on:
       airflow-webserver:
