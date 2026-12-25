@@ -63,8 +63,8 @@ The models never see which customers are persuadable. In a second simulated shop
 **Reproduce the results** (Python 3.9, 3.10 or 3.11, no Docker; takes under a minute):
 
 ```bash
-git clone https://github.com/rav-hada/german-uplift-project.git
-cd german-uplift-project
+git clone https://github.com/rav-hada/coupon-targeting.git
+cd coupon-targeting
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 
